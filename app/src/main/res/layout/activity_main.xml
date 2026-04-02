@@ -8,7 +8,7 @@
 
     <Button
         android:id="@+id/startButton"
-        android:layout_width="100dp"
+        android:layout_width="140dp"
         android:layout_height="53dp"
         android:layout_marginStart="16dp"
         android:backgroundTint="#00FF00"
