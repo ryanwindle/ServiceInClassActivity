@@ -8,11 +8,20 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.Menu
+import android.view.MenuItem
 import android.widget.Button
 import android.widget.TextView
 import kotlin.concurrent.timer
 
 class MainActivity : AppCompatActivity() {
+
+    lateinit var actionStart: MenuItem
+
+
+    lateinit var startButton: Button
+
+    lateinit var stopButton: Button
 
     lateinit var timerTextView: TextView
 
@@ -47,7 +56,7 @@ class MainActivity : AppCompatActivity() {
         val intent = Intent(this, TimerService::class.java)
         bindService(intent, serviceConnection, BIND_AUTO_CREATE)
 
-        val startButton = findViewById<Button>(R.id.startButton)
+        startButton = findViewById<Button>(R.id.startButton)
         startButton.setOnClickListener {
             if (!timerBinder.isRunning) {
                 timerBinder.start(100)
@@ -57,16 +66,51 @@ class MainActivity : AppCompatActivity() {
                 startButton.text = "Unpause"
             }
 
-
         }
-        
-        findViewById<Button>(R.id.stopButton).setOnClickListener {
+
+        stopButton = findViewById<Button>(R.id.stopButton)
+        stopButton.setOnClickListener {
             timerBinder.stop()
+            startButton.text = "Start"
         }
     }
 
     override fun onDestroy() {
         unbindService(serviceConnection)
         super.onDestroy()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+
+        menuInflater.inflate(R.menu.main, menu)
+
+        return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+
+        return when (item.itemId){
+
+            R.id.actionStart -> {
+                actionStart=item
+                if (!timerBinder.isRunning) {
+                    timerBinder.start(100)
+                    item.setIcon(R.drawable.pause_24px)
+                    startButton.text = "Pause"
+                } else {
+                    timerBinder.pause()
+                    item.setIcon(R.drawable.play_arrow_24px)
+                    startButton.text = "Unpause"
+                }
+                true
+            }
+
+            R.id.actionStop -> {
+                timerBinder.stop()
+                startButton.text = "Start"
+                true
+            }
+            else -> false
+        }
     }
 }
